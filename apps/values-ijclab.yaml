@@ -1,0 +1,58 @@
+# IJCLab (VirtualData): both the HDFS and the output Kafka are the production
+# ones, outside the cluster (fink-broker issues #1279 and #1288). Their addresses are
+# site-local: see values-ijclab.local.yaml.example.
+hdfs:
+  # /user/185 is provisioned by the HDFS admins. Nothing HDFS-related is
+  # deployed in the cluster.
+  external: true
+  # vdmaster1 is not in the cluster DNS: it is resolved through
+  # hdfs.hostAliases. DataNodes are reached by the IP the NameNode reports.
+  onlineDataPrefix: "hdfs://vdmaster1:8020///user/185"
+  replication: "2"
+  namenodes:
+    - vdmaster1:8020
+
+components:
+  kafka: false          # Distribution goes to the external Kafka
+  alertSimulator: false # Production: no alert simulator
+
+finkBroker:
+  logLevel: "DEBUG"
+  e2e:
+    enabled: false
+  # finkctl only reads an in-cluster Kafka until fink-broker PR #1285 is merged
+  report:
+    enabled: false
+  stream2raw:
+    kafkaInSockets: "public.alerts.ztf.uw.edu:9092"
+    finkAlertSchema: "/home/fink/fink-alert-schemas/ztf/template_schema_ZTF_3p3.avro"
+    # {night} resolved by the job (see apps/values.yaml)
+    topic: 'ztf_{night}.*'
+    memory: "2000m"
+  # Same nodes as at CC, hence the same sizing: see values-cc.yaml for how it
+  # was reached.
+  raw2science:
+    driver:
+      cores: "1"
+      memory: "3000m"
+    executor:
+      cores: "1"
+      coreRequest: "0"
+      memory: "2000m"
+      memoryOverhead: "8g"
+      instances: "3"
+      nodeSelector:
+        fink.io/pool: raw2science
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: raw2science
+          effect: NoSchedule
+  distribution:
+    memory: "4000m"
+    kafka:
+      # out_sockets is site-local. This Kafka also serves the production
+      # topics (fink_*): never drop the k8s_ prefix, or this install would
+      # write into them.
+      substream_prefix: "k8s_fink_"
+      kafka_security_protocol: "PLAINTEXT"
