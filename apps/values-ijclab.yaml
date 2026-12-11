@@ -8,7 +8,7 @@ hdfs:
   # vdmaster1 is not in the cluster DNS: it is resolved through
   # hdfs.hostAliases. DataNodes are reached by the IP the NameNode reports.
   onlineDataPrefix: "hdfs://vdmaster1:8020///user/185"
-  replication: "2"
+  replication: "1"
   namenodes:
     - vdmaster1:8020
 
