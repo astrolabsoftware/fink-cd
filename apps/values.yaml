@@ -80,6 +80,10 @@ finkBroker:
     coreRequest: ""
     memory: ""
     instances: ""
+    # Kafka cluster the alerts are distributed to: out_sockets,
+    # substream_prefix, kafka_security_protocol. Empty -> fink-broker chart
+    # defaults (the in-cluster Kafka, SASL_PLAINTEXT, topics fink_*).
+    kafka: {}
 finkAlertSimulator:
   image:
     tag: ""

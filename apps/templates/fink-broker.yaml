@@ -110,7 +110,7 @@ spec:
             {{- toYaml . | nindent 12 }}
           {{- end }}
         {{- end }}
-        {{- if or .Values.finkBroker.distribution.cores .Values.finkBroker.distribution.coreRequest .Values.finkBroker.distribution.memory .Values.finkBroker.distribution.instances }}
+        {{- if or .Values.finkBroker.distribution.cores .Values.finkBroker.distribution.coreRequest .Values.finkBroker.distribution.memory .Values.finkBroker.distribution.instances .Values.finkBroker.distribution.kafka }}
         distribution:
           {{- with .Values.finkBroker.distribution.cores }}
           cores: "{{ . }}"
@@ -123,6 +123,10 @@ spec:
           {{- end }}
           {{- with .Values.finkBroker.distribution.instances }}
           instances: "{{ . }}"
+          {{- end }}
+          {{- with .Values.finkBroker.distribution.kafka }}
+          kafka:
+            {{- toYaml . | nindent 12 }}
           {{- end }}
         {{- end }}
   destination:

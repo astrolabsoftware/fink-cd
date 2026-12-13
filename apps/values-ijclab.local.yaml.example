@@ -1,0 +1,18 @@
+# Site-local values for the fink app-of-apps at IJCLab, kept out of git.
+#
+# Copy to values-ijclab.local.yaml (git-ignored) next to this file and fill in
+# the real addresses. fink-broker's e2e/argocd.sh picks it up for `-i ijclab`
+# and hands it to Argo CD as a literal values block: it only lives in the fink
+# Application, in the cluster.
+
+hdfs:
+  # /etc/hosts entry of the Spark and report pods for the HDFS NameNode
+  # (hdfs.onlineDataPrefix, hdfs.namenodes)
+  hostAliases:
+    - ip: "192.0.2.10"   # vdmaster1 IP
+      hostnames: ["vdmaster1"]
+
+finkBroker:
+  distribution:
+    kafka:
+      out_sockets: "kafka.example.org:9092"
