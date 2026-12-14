@@ -73,6 +73,9 @@ finkBroker:
   # values-cc.yaml / values-ci-science.yaml; empty here -> fink-broker chart
   # defaults.
   raw2science:
+    # Profile the Python UDFs of raw2science, printed in its driver log at exit
+    # (fink-broker chart raw2science.pythonProfile). Diagnosis only.
+    pythonProfile: false
     driver: {}
     executor: {}
   distribution:

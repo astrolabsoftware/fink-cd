@@ -99,8 +99,11 @@ spec:
           {{- with .Values.finkBroker.stream2raw.instances }}
           instances: "{{ . }}"
           {{- end }}
-        {{- if or .Values.finkBroker.raw2science.driver .Values.finkBroker.raw2science.executor }}
+        {{- if or .Values.finkBroker.raw2science.driver .Values.finkBroker.raw2science.executor .Values.finkBroker.raw2science.pythonProfile }}
         raw2science:
+          {{- if .Values.finkBroker.raw2science.pythonProfile }}
+          pythonProfile: true
+          {{- end }}
           {{- with .Values.finkBroker.raw2science.driver }}
           driver:
             {{- toYaml . | nindent 12 }}
