@@ -92,6 +92,9 @@ finkBroker:
   # nodeSelector + toleration. The driver stays small on the general pool (a
   # 16GB driver + 16GB executor would not fit on a single 32GB node).
   raw2science:
+    # TEMPORARY, fink-broker #1291: profile the science modules for one night,
+    # read in the driver log (doc/monitor.md), then set back to false.
+    pythonProfile: true
     driver:
       cores: "1"
       coreRequest: "100m"
