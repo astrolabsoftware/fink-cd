@@ -56,6 +56,13 @@ components:
 
 finkBroker:
   logLevel: "DEBUG"
+  # CPU requests (coreRequest) from the CPU measured at CC over the nights of
+  # 2026-12-11 to 2026-12-14, busiest pod per job and role, in cores:
+  #   p95 / max   stream2raw driver 0.011/0.084 exec 0.071/0.186
+  #               raw2science driver 0.048/0.176 exec 0.244/0.372
+  #               distribution driver 0.110/0.388 exec 0.091/0.220
+  # Requests sit at the p95, rounded up; cores (the limit) stays 1. With 0, the
+  # scheduler placed the pods without knowing their needs (fink-broker #1291).
   e2e:
     enabled: false
   # Daily balance of the previous runs, printed to the CronJob logs. Requires
@@ -72,6 +79,7 @@ finkBroker:
     finkAlertSchema: "/home/fink/fink-alert-schemas/ztf/template_schema_ZTF_3p3.avro"
     # {night} resolved by the job (see apps/values.yaml)
     topic: 'ztf_{night}.*'
+    coreRequest: "100m"
     # ZTF executors OOMKilled (exit 137) at the 1000m default. Spark applies a
     # 0.4 memory-overhead factor, so the pod limit is memory x 1.4 (1000m ->
     # 1400Mi, 2000m -> 2800Mi). Nodes (m1.large) have ~7.6GB allocatable, so
@@ -86,6 +94,7 @@ finkBroker:
   raw2science:
     driver:
       cores: "1"
+      coreRequest: "100m"
       memory: "3000m"
     executor:
       # Each task runs 8 chained Python workers (science modules), which live
@@ -98,7 +107,7 @@ finkBroker:
       # Production shape (1 core, 2GB heap per executor), but 3 executors
       # instead of 8: 8 x (2g + ~7g) would not fit the bigworker.
       cores: "1"
-      coreRequest: "0"
+      coreRequest: "250m"
       memory: "2000m"
       # Pod limit 2000m + 8g = ~10Gi: the 3 executors fit the bigworker
       # (~30.8Gi allocatable).
@@ -112,4 +121,9 @@ finkBroker:
           value: raw2science
           effect: NoSchedule
   distribution:
-    memory: "4000m"     # pod limit ~5600Mi; 3000m executors OOMKilled twice on 2026-10-02
+    # Driver and executor. Pod limit = memory x 1.4 (PySpark overhead) = 7000Mi,
+    # fits a 7434Mi worker. 3000m executors OOMKilled twice on 2026-10-02; with
+    # 4000m (limit 5600Mi) the executor reached 94% on 2026-12-14: JVM RSS 5.27 GB
+    # (heap peak 3.68 GiB, ~1.3 GB off-heap), Python worker 52 MB (fink-broker #1291)
+    memory: "5000m"
+    coreRequest: "150m"
