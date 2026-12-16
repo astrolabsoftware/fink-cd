@@ -82,6 +82,7 @@ finkBroker:
     cores: ""
     coreRequest: ""
     memory: ""
+    memoryOverhead: ""
     instances: ""
 finkAlertSimulator:
   image:

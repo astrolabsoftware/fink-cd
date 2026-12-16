@@ -92,9 +92,9 @@ finkBroker:
   # nodeSelector + toleration. The driver stays small on the general pool (a
   # 16GB driver + 16GB executor would not fit on a single 32GB node).
   raw2science:
-    # TEMPORARY, fink-broker #1291: profile the science modules for one night,
-    # read in the driver log (doc/monitor.md), then set back to false.
-    pythonProfile: true
+    # fink-broker #1291: true profiles the science modules, read in the driver
+    # log (doc/monitor.md). Night 20261215 profiled: cdsxmatch timeouts dominate.
+    pythonProfile: false
     driver:
       cores: "1"
       coreRequest: "100m"
@@ -124,9 +124,13 @@ finkBroker:
           value: raw2science
           effect: NoSchedule
   distribution:
-    # Driver and executor. Pod limit = memory x 1.4 (PySpark overhead) = 7000Mi,
-    # fits a 7434Mi worker. 3000m executors OOMKilled twice on 2026-10-02; with
-    # 4000m (limit 5600Mi) the executor reached 94% on 2026-12-14: JVM RSS 5.27 GB
-    # (heap peak 3.68 GiB, ~1.3 GB off-heap), Python worker 52 MB (fink-broker #1291)
-    memory: "5000m"
+    # Driver and executor, pod limit = memory + memoryOverhead = 4500Mi.
+    # Heap live after GC peaks at 473 MiB (executor) and 462 MiB (driver) over
+    # 2026-12-11 to 2026-12-16; the rest of the heap is uncollected garbage.
+    # Native memory outside the heap is ~1.1-1.3 GB and does not scale with the
+    # heap, so the default overhead (40% of memory) is too small. Expected peak
+    # ~3.8 GB (~80%). 5000m x 1.4 = 7000Mi pods starved the 8 GB workers on
+    # 2026-12-16 (fink-broker #1291).
+    memory: "2500m"
+    memoryOverhead: "2000m"
     coreRequest: "150m"
