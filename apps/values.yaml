@@ -90,6 +90,9 @@ s3:
 kafka:
   storageSize: "1Gi"
   retentionHours: ""
+  # Broker pod, see charts/kafka/values.yaml
+  resources: {}
+  jvmOptions: {}
   # No SCRAM credentials here: they are provisioned out of band before the
   # deployment, see charts/kafka/values.yaml.
 hdfs:

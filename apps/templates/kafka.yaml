@@ -26,6 +26,14 @@ spec:
       valuesObject:
         storageSize: "{{ .Values.kafka.storageSize }}"
         retentionHours: "{{ .Values.kafka.retentionHours }}"
+        {{- with .Values.kafka.resources }}
+        resources:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        {{- with .Values.kafka.jvmOptions }}
+        jvmOptions:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
   syncPolicy:
     automated:
       prune: true
