@@ -80,11 +80,13 @@ finkBroker:
     # {night} resolved by the job (see apps/values.yaml)
     topic: 'ztf_{night}.*'
     coreRequest: "100m"
-    # ZTF executors OOMKilled (exit 137) at the 1000m default. Spark applies a
-    # 0.4 memory-overhead factor, so the pod limit is memory x 1.4 (1000m ->
-    # 1400Mi, 2000m -> 2800Mi). Nodes (m1.large) have ~7.6GB allocatable, so
-    # there is ample headroom to raise these if OOM persists.
+    # ZTF executors OOMKilled (exit 137) at the 1000m default (1400Mi pod: Spark
+    # adds 40% of memory). At 2000m (2800Mi) the executor peaked at 2778 MiB
+    # (99%) on 20261227 (RSS alone: 2639 MiB, 94%), without OOM. Executor
+    # pod limit = memory + executorMemoryOverhead = 3500Mi, for a peak near 79%.
+    # The driver peaks at ~1 GB: it keeps the default (fink-broker #1291).
     memory: "2000m"
+    executorMemoryOverhead: "1500m"
   # raw2science is the science-heavy stage; Julien (VirtualData) runs it at
   # ~2GB/core (8 cores @ 2GB = 16GB executor). A 16GB executor does not fit our
   # m1.large workers, so it runs on the dedicated big-worker pool

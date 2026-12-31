@@ -96,6 +96,9 @@ spec:
           {{- with .Values.finkBroker.stream2raw.memory }}
           memory: "{{ . }}"
           {{- end }}
+          {{- with .Values.finkBroker.stream2raw.executorMemoryOverhead }}
+          executorMemoryOverhead: "{{ . }}"
+          {{- end }}
           {{- with .Values.finkBroker.stream2raw.instances }}
           instances: "{{ . }}"
           {{- end }}

@@ -67,6 +67,7 @@ finkBroker:
     cores: ""
     coreRequest: ""
     memory: ""
+    executorMemoryOverhead: ""
     instances: ""
   # raw2science driver and executor are sized/placed independently (the executor
   # can be pinned to a dedicated node pool). Configured per environment in
