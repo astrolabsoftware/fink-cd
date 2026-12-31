@@ -9,6 +9,14 @@ spec:
   roles:
     - controller
     - broker
+  {{- with .Values.resources }}
+  resources:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.jvmOptions }}
+  jvmOptions:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
   storage:
     type: jbod
     volumes:
